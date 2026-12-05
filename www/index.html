@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Smart Calculator</title>
+<style>
+:root{--bg:#f1f5f9;--cd:#fff;--tx:#0f172a;--mu:#64748b;--p:#4f46e5;--p2:#7c3aed;--bd:#e2e8f0}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1020;--cd:#161d33;--tx:#e8ecf8;--mu:#93a0bd;--bd:#26304d}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:80px}
+header,.bar{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;justify-content:space-between}
+header b,.bar b{font-size:20px}
+header button,.bar button{padding:6px 12px;background:#fff3;color:#fff;border:0;border-radius:18px;font-size:14px}
+main{padding:14px;max-width:560px;margin:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:20px 8px;font-size:15px;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:8px;animation:up .45s ease both;animation-delay:calc(var(--i)*60ms)}
+.tile i{font-style:normal;font-size:34px}
+.tile:active{transform:scale(.95)}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:14px;animation:up .4s ease both}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select{width:100%;padding:12px;font-size:17px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);outline:0}
+input:focus,select:focus{border-color:var(--p)}
+.res{margin:0 14px;background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:6px 14px;animation:up .4s ease both}
+.rr{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bd);gap:10px}
+.rr:last-child{border:0}
+.rr span{color:var(--mu)}
+.big{flex-direction:column;align-items:center;padding:16px 0}
+.big b{font-size:28px;color:var(--p)}
+.note{margin:12px 14px;font-size:12px;color:var(--mu)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+</style></head><body>
+<div id="app"></div>
+<script>
+let lang='hi',cur=null;
+try{lang=localStorage.getItem('lang')||'hi'}catch(e){}
+const $=s=>document.querySelector(s);
+const T=(h,e)=>lang=='hi'?h:e;
+const f=n=>isFinite(n)?Number(n).toLocaleString('en-IN',{maximumFractionDigits:2}):'-';
+const R=(rows,big)=>'<div class="res">'+rows.map((r,i)=>`<div class="rr${i==0&&big?' big':''}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')+'</div>';
+const U=(i,h,e,u,d1,d2)=>()=>({i,n:T(h,e),f:[['v',T('मान','Value'),1],['a',T('से','From'),d1,'s',u.map(x=>[x[0],x[1]])],['b',T('में','To'),d2,'s',u.map(x=>[x[0],x[1]])]],c:v=>{const A=u.find(x=>x[0]==v.a),B=u.find(x=>x[0]==v.b);return isFinite(v.v)?R([[T('परिणाम','Result'),f(v.v*A[2]/B[2])+' '+B[1]]],true):''}});
+const C={
+ emi:()=>({i:'🏦',n:T('EMI कैलकुलेटर','EMI Calculator'),f:[['p',T('लोन राशि (₹)','Loan amount (₹)'),500000],['r',T('ब्याज दर (% सालाना)','Interest rate (% per year)'),9],['y',T('अवधि (साल)','Tenure (years)'),5]],c:v=>{const P=v.p,r=v.r/1200,n=v.y*12;if(!(P>0&&n>0&&r>=0))return '';const e=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n;return R([[T('मासिक EMI','Monthly EMI'),'₹'+f(e)],[T('कुल ब्याज','Total interest'),'₹'+f(e*n-P)],[T('कुल भुगतान','Total payment'),'₹'+f(e*n)]],true)}}),
+ sip:()=>({i:'📈',n:T('SIP कैलकुलेटर','SIP Calculator'),f:[['m',T('हर महीने निवेश (₹)','Monthly investment (₹)'),5000],['r',T('अनुमानित रिटर्न (% सालाना)','Expected return (% per year)'),12],['y',T('अवधि (साल)','Period (years)'),10]],c:v=>{const i=v.r/1200,n=v.y*12;if(!(v.m>0&&n>0&&i>=0))return '';const fv=i?v.m*((Math.pow(1+i,n)-1)/i)*(1+i):v.m*n;return R([[T('कुल मूल्य','Total value'),'₹'+f(fv)],[T('निवेश की राशि','Amount invested'),'₹'+f(v.m*n)],[T('अनुमानित लाभ','Estimated gain'),'₹'+f(fv-v.m*n)]],true)}}),
+ gst:()=>({i:'🧾',n:T('GST कैलकुलेटर','GST Calculator'),f:[['a',T('राशि (₹)','Amount (₹)'),1000],['r',T('GST दर (%)','GST rate (%)'),18],['m',T('प्रकार','Type'),'add','s',[['add',T('GST जोड़ें','Add GST')],['rem',T('GST हटाएँ','Remove GST')]]]],c:v=>{if(!(v.a>=0&&v.r>=0))return '';if(v.m=='add'){const g=v.a*v.r/100;return R([[T('कुल राशि','Total'),'₹'+f(v.a+g)],[T('मूल राशि','Base amount'),'₹'+f(v.a)],['GST','₹'+f(g)]],true)}const b=v.a/(1+v.r/100);return R([[T('मूल राशि','Base amount'),'₹'+f(b)],['GST','₹'+f(v.a-b)],[T('कुल राशि','Total'),'₹'+f(v.a)]],true)}}),
+ age:()=>({i:'🎂',n:T('उम्र कैलकुलेटर','Age Calculator'),f:[['d',T('जन्म तिथि','Date of birth'),'2000-01-01','d']],c:v=>{if(!v.d)return '';const [yy,mm,dd]=v.d.split('-').map(Number),b=new Date(yy,mm-1,dd),t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate());if(b>td)return '';let y=td.getFullYear()-yy,m=td.getMonth()-(mm-1),d=td.getDate()-dd;if(d<0){m--;d+=new Date(td.getFullYear(),td.getMonth(),0).getDate()}if(m<0){y--;m+=12}const nb=new Date(td.getFullYear(),mm-1,dd);if(nb<td)nb.setFullYear(td.getFullYear()+1);const dl=Math.round((nb-td)/864e5);return R([[T('आपकी उम्र','Your age'),y+T(' साल ',' y ')+m+T(' महीने ',' m ')+d+T(' दिन',' d')],[T('अगला जन्मदिन','Next birthday'),dl?dl+T(' दिन बाद',' days left'):T('आज 🎉','Today 🎉')]],true)}}),
+ pct:()=>({i:'％',n:T('प्रतिशत','Percentage'),f:[['m',T('प्रकार','Type'),'of','s',[['of',T('B का A%','A% of B')],['is',T('A, B का कितना %','A is what % of B')],['chg',T('A से B तक बदलाव %','% change A to B')]]],['a','A',20],['b','B',500]],c:v=>{if(!isFinite(v.a)||!isFinite(v.b))return '';if(v.m=='of')return R([[T('परिणाम','Result'),f(v.a/100*v.b)]],true);if(v.m=='is'&&!v.b||v.m=='chg'&&!v.a)return '';return v.m=='is'?R([[T('परिणाम','Result'),f(v.a/v.b*100)+'%']],true):R([[T('बदलाव','Change'),f((v.b-v.a)/v.a*100)+'%']],true)}}),
+ len:U('📏','लंबाई','Length',[['m','m',1],['km','km',1000],['cm','cm',.01],['mm','mm',.001],['in','inch',.0254],['ft','foot',.3048],['yd','yard',.9144],['mi','mile',1609.344]],'km','mi'),
+ wt:U('⚖️','वज़न','Weight',[['kg','kg',1],['g','g',.001],['q','quintal',100],['t','ton',1000],['lb','lb',.45359237],['oz','oz',.028349523]],'kg','lb'),
+ area:U('🗺️','क्षेत्रफल','Area',[['m2','sq m',1],['ft2','sq ft',.09290304],['yd2','sq yard',.83612736],['ac','acre',4046.8564224],['ha','hectare',10000]],'ft2','m2'),
+ tmp:()=>({i:'🌡️',n:T('तापमान','Temperature'),f:[['v',T('मान','Value'),30],['a',T('से','From'),'C','s',[['C','°C'],['F','°F'],['K','K']]],['b',T('में','To'),'F','s',[['C','°C'],['F','°F'],['K','K']]]],c:v=>{if(!isFinite(v.v))return '';const c=v.a=='C'?v.v:v.a=='F'?(v.v-32)*5/9:v.v-273.15,o=v.b=='C'?c:v.b=='F'?c*9/5+32:c+273.15;return R([[T('परिणाम','Result'),f(o)+' '+{C:'°C',F:'°F',K:'K'}[v.b]]],true)}})
+};
+const fld=x=>`<label>${x[1]}</label>`+(x[3]=='s'?`<select id="${x[0]}" oninput="upd()">${x[4].map(o=>`<option value="${o[0]}" ${o[0]==x[2]?'selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="${x[0]}" type="${x[3]=='d'?'date':'number'}" inputmode="decimal" value="${x[2]}" oninput="upd()">`);
+const vals=c=>{const v={};c.f.forEach(x=>{const e=$('#'+x[0]);v[x[0]]=(x[3]=='s'||x[3]=='d')?e.value:parseFloat(e.value)});return v};
+function home(){
+ cur=null;
+ $('#app').innerHTML=`<header><b>🧮 ${T('स्मार्ट कैलकुलेटर','Smart Calculator')}</b><button onclick="tg()">${lang=='hi'?'English':'हिंदी'}</button></header><main><div class="grid">${Object.keys(C).map((k,i)=>{const c=C[k]();return `<button class="tile" style="--i:${i}" onclick="show('${k}')"><i>${c.i}</i><span>${c.n}</span></button>`}).join('')}</div></main>`;
+}
+function show(k){
+ cur=k;const c=C[k]();
+ $('#app').innerHTML=`<div class="bar"><button onclick="home()">←</button><b>${c.n}</b><span></span></div><div class="card">${c.f.map(fld).join('')}</div><div id="out"></div><p class="note">${T('परिणाम अनुमानित हैं। बड़े फ़ैसले से पहले बैंक या सलाहकार से जाँच लें।','Results are estimates. Check with your bank or an advisor before big decisions.')}</p>`;
+ upd();
+}
+function upd(){if(!cur)return;const c=C[cur]();$('#out').innerHTML=c.c(vals(c))}
+function tg(){lang=lang=='hi'?'en':'hi';try{localStorage.setItem('lang',lang)}catch(e){}cur?show(cur):home()}
+home();
+</script></body></html>
