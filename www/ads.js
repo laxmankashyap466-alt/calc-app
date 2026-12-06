@@ -1,4 +1,4 @@
-const AD={app:'ca-app-pub-3940256099942544~3347511713',banner:'ca-app-pub-3940256099942544/6300978111',test:true,debug:true};
+const AD={app:'ca-app-pub-3940256099942544~3347511713',banner:'ca-app-pub-3940256099942544/6300978111',test:true,debug:false};
 document.head.insertAdjacentHTML('beforeend','<style>body{padding-bottom:calc(40px + var(--adh,0px))}#adst{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 4px);z-index:99;font:11px monospace;color:#facc15;background:#000a;padding:3px 6px;border-radius:6px;max-width:90vw;pointer-events:none}</style>');
 (function(){
  const st=m=>{if(!AD.debug)return;let e=document.getElementById('adst');if(!e){e=document.createElement('div');e.id='adst';document.body.appendChild(e)}e.textContent='Ad: '+m};
