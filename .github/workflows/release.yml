@@ -18,7 +18,7 @@ jobs:
       - run: echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
       - run: sed -i -E "s/versionCode[ =]+[0-9]+/versionCode ${{ github.run_number }}/" android/app/build.gradle
       - run: chmod +x android/gradlew
-      - run: cd android && ./gradlew bundleRelease
+      - run: cd android && ./gradlew bundleRelease assembleRelease
         env:
           KS_FILE: ${{ runner.temp }}/release.jks
           KS_PASS: ${{ secrets.KS_PASS }}
@@ -26,5 +26,7 @@ jobs:
           KS_KEYPASS: ${{ secrets.KS_KEYPASS }}
       - uses: actions/upload-artifact@v4
         with:
-          name: calc-aab
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          name: calc-release
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/apk/release/app-release.apk
